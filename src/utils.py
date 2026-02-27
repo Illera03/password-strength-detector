@@ -1,4 +1,5 @@
 import math
+import numpy as np
 import scipy.sparse
 from sklearn.preprocessing import StandardScaler
 
@@ -18,7 +19,7 @@ def extract_features(passwords, vectorizer, scaler=None, fit_scaler=False):
     # Extra features
     lengths = [[len(p)] for p in passwords]
     entropies = [[calc_entropy(p)] for p in passwords]
-    extra = [length + entropy for length, entropy in zip(lengths, entropies)]
+    extra = np.array([length + entropy for length, entropy in zip(lengths, entropies)])
     
     # Escalado
     if scaler is None:
