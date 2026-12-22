@@ -1,3 +1,4 @@
 streamlit==1.50.0
 # Must match the version that saved models/*.pkl
 scikit-learn==1.7.2
+zxcvbn==4.5.0

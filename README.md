@@ -1,12 +1,17 @@
 # 🔐 Password Strength Detector (ML-powered)
 
-Este proyecto utiliza técnicas de Machine Learning para clasificar contraseñas como **débiles** o **fuertes**, y detectar patrones peligrosos aunque cumplan las reglas típicas de complejidad.
+Este proyecto utiliza técnicas de Machine Learning para clasificar contraseñas como **débiles**, **mejorables** o **fuertes**, y detectar patrones peligrosos aunque cumplan las reglas típicas de complejidad.
 
 ---
 
 ## 🧠 ¿Por qué no basta con reglas básicas?
 
-Muchas contraseñas comunes cumplen requisitos mínimos (números, símbolos, mayúsculas...), pero siguen siendo predecibles. Este clasificador aprende de contraseñas reales filtradas para identificar patrones débiles más complejos.
+Muchas contraseñas comunes cumplen requisitos mínimos (números, símbolos, mayúsculas...), pero siguen siendo predecibles. La app combina dos señales:
+
+- **El modelo** aprende de contraseñas reales filtradas a distinguir las que se inventa una persona de las aleatorias.
+- **zxcvbn** estima cuántos intentos harían falta para adivinarla.
+
+Solo es **fuerte** si hacen falta muchos intentos y no parece inventada por una persona, salvo que sea larguísima.
 
 ---
 
@@ -17,6 +22,7 @@ Muchas contraseñas comunes cumplen requisitos mínimos (números, símbolos, ma
 - pandas
 - Streamlit (para la interfaz)
 - TfidfVectorizer (NLP para texto corto)
+- zxcvbn (estimación de intentos)
 - Dataset: [RockYou](https://github.com/danielmiessler/SecLists) filtrado
 
 ---
@@ -39,6 +45,8 @@ Muchas contraseñas comunes cumplen requisitos mínimos (números, símbolos, ma
 Para reentrenar el modelo o usar el notebook, instala también las dependencias extra:
    ```bash
    pip install -r requirements-dev.txt
+   python src/model_training.py
+   python tests/test_assess_password.py
    ```
 
 ### 🧪 Ejemplo
@@ -47,6 +55,11 @@ Para reentrenar el modelo o usar el notebook, instala también las dependencias 
 
       H0l@123:)
    → Resultado: Débil (Muy común, patrón predecible)
+
+- Parece segura, pero sigue un patrón típico (nombre + año + símbolo):
+
+      RealMadrid2024!
+   → Resultado: Mejorable
 
 
 - Contraseña segura: 
@@ -61,8 +74,8 @@ Para reentrenar el modelo o usar el notebook, instala también las dependencias 
   │   └── streamlit_app.py              # Interfaz de usuario
   ├── data/
   │   ├── rockyou.txt                   # Dataset de contraseñas reales
-  │   ├── rock_you_filtered.txt         # Dataset de contraseñas reales (limpiado)
-  │   └── strong_passwords.txt          # Contraseñas generadas seguras
+  │   ├── rock_you_filtered.txt         # Dataset de contraseñas reales (limpiado, solo notebook)
+  │   └── strong_passwords.txt          # Contraseñas generadas seguras (solo notebook)
   ├── models/
   │   ├── password_model.pkl            # Modelo entrenado
   │   ├──scaler.pkl                     # Escalador para normalizar datos
@@ -75,6 +88,8 @@ Para reentrenar el modelo o usar el notebook, instala también las dependencias 
   │   ├── prepare_week_passwords.py     # Crea el dataset filtrado
   │   ├── strong_password_generator.py  # Crea el dataset de contraseñas seguras
   │   └── utils.py                      # Funciones auxiliares (cálculo entropía, etc.)
+  ├── tests/
+  │   └── test_assess_password.py       # Comprueba los veredictos
   ├── requirements.txt                  # Librerías necesarias para la app
   ├── requirements-dev.txt              # Extras para entrenamiento y notebook
   └── README.md                         # Descripción del proyecto

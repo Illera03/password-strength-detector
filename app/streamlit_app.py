@@ -3,66 +3,79 @@ import joblib
 import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from src.utils import extract_features
-        
-        
+from src.utils import assess_password
+
+
 # --- Set page configuration ---
-st.set_page_config(page_title="Password Strength Detector", page_icon="🔐", layout="centered")
+st.set_page_config(page_title="Password Strength Detector", page_icon=":material/lock:", layout="centered")
 
 # --- Load the pre-trained model and vectorizer ---
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Cached: Streamlit re-runs this script on every interaction
-@st.cache_resource
+@st.cache_resource(show_spinner="Loading…")
 def load_models():
     return [joblib.load(os.path.join(base_dir, "models", name))
             for name in ("password_model.pkl", "vectorizer.pkl", "scaler.pkl")]
 
 model, vectorizer, scaler = load_models()
 
+# level: (headline, explanation, color, filled segments of the meter)
+LEVELS = {
+    "weak": ("Weak", "Don't use this password.", "#ff7b7b", 1),
+    "fair": ("Could be better", "Harder to guess, but not safe enough.", "#ffb84d", 2),
+    "strong": ("Strong", "No common patterns found.", "#4fd18b", 3),
+}
+
 
 # --- Interface design ---
-
 st.markdown("""
 <style>
-    html, body, [class*="css"]  {
-        font-family: 'Segoe UI', sans-serif;
-    }
-    .title {
-        text-align: center;
-        font-size: 2.2em;
-        font-weight: bold;
-        margin-bottom: 0.5em;
-    }
-    .footer {
-        font-size: 0.8em;
-        color: gray;
-        text-align: center;
-        margin-top: 2em;
-    }
+    .block-container { max-width: 40rem; padding-top: 12vh; }
+    h1 { letter-spacing: -0.03em; }
+    .stTextInput input { padding: 0.9rem 1rem; }
+    .stTextInput [data-baseweb="input"], .stTextInput [data-baseweb="base-input"] { height: auto; }
+    .meter { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+    .meter span { flex: 1; height: 6px; border-radius: 3px; background: #2a303a; }
+    .verdict { font-size: 1.75rem; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; }
+    .muted { color: #9aa3b2; }
+    .facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.25rem 0 0.5rem; }
+    .facts strong { display: block; font-size: 1.1rem; font-weight: 600; }
 </style>
 """, unsafe_allow_html=True)
 
+st.title("Password Strength Detector", anchor=False)
+st.markdown('<p class="muted">Some passwords look strong but are easy to guess. Check yours against patterns '
+            'learned from millions of leaked passwords.</p>', unsafe_allow_html=True)
 
-st.title("🔐 Password Strength Detector")
-st.write("Enter a password to check its strength based on a pre-trained model.")
-
-default_pwd = st.session_state.get("generated_pwd", "")
-password = st.text_input("Introduce your password", type="password", value=default_pwd, label_visibility="collapsed",
-                         placeholder="Introduce your password here...")
+password = st.text_input("Password to check", type="password", autocomplete="off",
+                         placeholder="Type a password and press Enter")
 
 
 # --- Prediction ---
 if password:
-    X, _ = extract_features([password], vectorizer, scaler, fit_scaler=False)
-    prediction = model.predict(X)[0]  
-      
-    if prediction == 1:
-        st.success("✅ Strong password!")
-    else:
-        st.error("❌ Weak password!")
-            
+    level, crack_time, tips = assess_password(password, model, vectorizer, scaler)
+    headline, explanation, color, filled = LEVELS[level]
+    segments = f'<span style="background:{color}"></span>' * filled + "<span></span>" * (3 - filled)
 
-# Footer 
-st.markdown('<div class="footer">Educational project created by Jorge Illera Rivera • No passwords are stored</div>',
-            unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown(f"""
+<div role="status">
+<div class="meter" aria-hidden="true">{segments}</div>
+<div class="verdict" style="color:{color}">{headline}</div>
+<div class="muted">{explanation}</div>
+<div class="facts">
+<div><span class="muted">Estimated time to crack</span><strong>{crack_time.capitalize()}</strong></div>
+<div><span class="muted">Length</span><strong>{len(password)} characters</strong></div>
+</div>
+</div>
+""", unsafe_allow_html=True)
+        st.caption("At 10,000 guesses per second. Common patterns can fall much sooner.")
+
+    if tips:
+        st.markdown("**How to improve it**\n" + "".join(f"\n- {tip}" for tip in tips))
+
+
+# --- Footer ---
+st.caption("Passwords are checked on the server and never stored. Even so, avoid typing one you really use.  \n"
+           "Educational project created by Jorge Illera Rivera")

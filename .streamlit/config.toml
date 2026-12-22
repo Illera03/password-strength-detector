@@ -1,0 +1,16 @@
+[theme]
+base = "dark"
+primaryColor = "#7aa2ff"
+backgroundColor = "#0e1116"
+secondaryBackgroundColor = "#171b22"
+textColor = "#e8ebf0"
+borderColor = "#2a303a"
+font = "system-ui, sans-serif"
+headingFont = "system-ui, sans-serif"
+headingFontSizes = ["2.25rem"]
+headingFontWeights = [600]
+baseRadius = "0.75rem"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
