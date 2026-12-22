@@ -36,6 +36,11 @@ Muchas contraseñas comunes cumplen requisitos mínimos (números, símbolos, ma
    streamlit run app/streamlit_app.py
    ```
 
+Para reentrenar el modelo o usar el notebook, instala también las dependencias extra:
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
 ### 🧪 Ejemplo
 
 - Contraseña supuestamente segura (contiene mayúsculas, caracteres especiales, números y 8 caracteres o mas): 
@@ -70,7 +75,8 @@ Muchas contraseñas comunes cumplen requisitos mínimos (números, símbolos, ma
   │   ├── prepare_week_passwords.py     # Crea el dataset filtrado
   │   ├── strong_password_generator.py  # Crea el dataset de contraseñas seguras
   │   └── utils.py                      # Funciones auxiliares (cálculo entropía, etc.)
-  ├── requirements.txt                  # Librerías necesarias
+  ├── requirements.txt                  # Librerías necesarias para la app
+  ├── requirements-dev.txt              # Extras para entrenamiento y notebook
   └── README.md                         # Descripción del proyecto
   ```
 ### 📌 Posibles mejoras

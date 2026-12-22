@@ -11,9 +11,14 @@ st.set_page_config(page_title="Password Strength Detector", page_icon="🔐", la
 
 # --- Load the pre-trained model and vectorizer ---
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-model = joblib.load(os.path.join(base_dir, "models/password_model.pkl"))
-vectorizer = joblib.load(os.path.join(base_dir, "models/vectorizer.pkl"))
-scaler = joblib.load(os.path.join(base_dir, "models/scaler.pkl"))
+
+# Cached: Streamlit re-runs this script on every interaction
+@st.cache_resource
+def load_models():
+    return [joblib.load(os.path.join(base_dir, "models", name))
+            for name in ("password_model.pkl", "vectorizer.pkl", "scaler.pkl")]
+
+model, vectorizer, scaler = load_models()
 
 
 # --- Interface design ---

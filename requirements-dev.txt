@@ -1,0 +1,5 @@
+# Training and notebook extras (the app only needs requirements.txt)
+-r requirements.txt
+tqdm
+matplotlib
+seaborn
